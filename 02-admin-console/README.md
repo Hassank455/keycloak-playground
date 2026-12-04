@@ -155,16 +155,32 @@ Open http://localhost:8080/admin and log in with `admin` / `admin`.
 4. Back in `support-team` → **Child groups → Create group**: `leads`. Give `leads` the client role `orders-write`.
 
 ### Step 7: Users
-For each user: **Users → Add user** → fill in → Create → **Credentials → Set password** (turn *Temporary* OFF) → then assign roles/groups.
+The password is **not** on the "Create user" form. You create the user first, then set the password in the **Credentials** tab.
 
-| Username | Email | Password | Assign |
-| --- | --- | --- | --- |
-| `hassan` | hassan@example.com | `hassan` | Role mapping: realm role `customer`. Details: Phone number `+970599000000`, Loyalty level `gold` |
-| `sara` | sara@example.com | `sara` | realm role `customer`, Groups: join `support-team` |
-| `lina` | lina@example.com | `lina` | realm role `customer`, Groups: join `support-team/leads` |
-| `boss` | boss@example.com | `boss` | realm role `admin`, client role `shop-api` `manager` |
+#### 7a. hassan (full walkthrough)
+1. **Users → Add user** (or **Create new user**).
+2. Fill in the form:
+   - Email verified: **ON** (otherwise Keycloak asks the user to verify their email on first login)
+   - Username `hassan`, Email `hassan@example.com`, First name `Hassan`, Last name `Customer`
+   - Phone number `+970599000000`, Loyalty level `gold` (these fields exist because of step 2)
+3. Click **Create**. The user's page opens with tabs at the top.
+4. **Credentials** tab → **Set password**:
+   - Password and confirmation: `hassan`
+   - **Temporary: OFF**. If it stays ON, the user must change the password on first login, and `get-token.sh` fails with "Account is not fully set up".
+   - **Save** → confirm **Save password**.
+5. **Role mapping** tab → **Assign role** → in the top-left dropdown pick **Filter by realm roles** → tick `customer` → **Assign**.
+6. Check it: `./scripts/get-token.sh hassan hassan "phone loyalty"`
 
-Set *Email verified* ON for each, so Keycloak doesn't ask them to verify.
+#### 7b. The other users
+Same steps 1 to 5, with these differences:
+
+| Username | Email | Password | Role mapping | Groups (button **Join Groups** on the create form, or the **Groups** tab later) |
+| --- | --- | --- | --- | --- |
+| `sara` | sara@example.com | `sara` | realm role `customer` | `support-team` |
+| `lina` | lina@example.com | `lina` | realm role `customer` | click the arrow on `support-team`, then tick `leads` |
+| `boss` | boss@example.com | `boss` | realm role `admin`, then **Assign role** again → **Filter by clients** → search `manager` → `shop-api manager` | (none) |
+
+Leave phone number and loyalty level empty for these three.
 
 ### Step 8: Your own client scope
 1. **Client scopes → Create client scope**: name `loyalty`, type **None**, Include in token scope ON → Save.
