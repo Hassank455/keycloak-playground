@@ -1,0 +1,22 @@
+{
+  "realm": "playground",
+  "enabled": true,
+  "displayName": "Keycloak Playground",
+  "users": [
+    {
+      "username": "student",
+      "email": "student@example.com",
+      "emailVerified": true,
+      "firstName": "First",
+      "lastName": "Student",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "student",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

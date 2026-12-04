@@ -1,0 +1,67 @@
+# =============================================================================
+# Stage 1: Keycloak + PostgreSQL
+#
+#   cp .env.example .env
+#   docker compose up -d
+#   open http://localhost:8080/admin
+#
+# Two containers:
+#   postgres -> Keycloak's own database (NOT your application's database)
+#   keycloak -> the identity server itself
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # The postgres image creates this database + user on its FIRST start only.
+      POSTGRES_DB: ${POSTGRES_DB:-keycloak}
+      POSTGRES_USER: ${POSTGRES_USER:-keycloak}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-keycloak}
+    volumes:
+      # Named volume = the data survives "docker compose down".
+      # Only "docker compose down -v" deletes it.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Lets Keycloak wait until the database really accepts connections.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-keycloak} -d ${POSTGRES_DB:-keycloak}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_VERSION:-26.8}
+    # start-dev  : development mode -> plain HTTP, relaxed hostname checks, themes not cached.
+    #              Never use it in production (stage 13 uses "start --optimized").
+    # --import-realm : on startup, import every *.json file found in /opt/keycloak/data/import.
+    #              If a realm with the same name already exists, it is SKIPPED (not overwritten).
+    command: start-dev --import-realm
+    environment:
+      # --- bootstrap admin (master realm) ---
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:-admin}
+
+      # --- database (https://www.keycloak.org/server/db) ---
+      # Every Keycloak option has 3 spellings:  --db-url  |  KC_DB_URL  |  db-url in keycloak.conf
+      KC_DB: postgres                                   # vendor: postgres, mysql, mariadb, mssql, oracle (default: dev-file)
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-keycloak}   # "postgres" = the service name above (Docker DNS)
+      KC_DB_USERNAME: ${POSTGRES_USER:-keycloak}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-keycloak}
+
+      # --- observability, served on the management port 9000 ---
+      KC_HEALTH_ENABLED: "true"     # /health, /health/live, /health/ready
+      KC_METRICS_ENABLED: "true"    # /metrics (Prometheus format)
+    ports:
+      - "8080:8080"   # login pages, Admin Console, OIDC endpoints
+      - "9000:9000"   # health + metrics (keep it private in production)
+    volumes:
+      # Realm files to import on startup (read-only).
+      - ./realm:/opt/keycloak/data/import:ro
+      # Where scripts/export-realm.sh writes exported realms.
+      - ./export:/opt/keycloak/data/export
+    depends_on:
+      postgres:
+        condition: service_healthy   # wait for the healthcheck, not just "container started"
+
+volumes:
+  pgdata:

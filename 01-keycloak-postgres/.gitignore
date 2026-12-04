@@ -1,0 +1,5 @@
+# real settings (copy of .env.example)
+.env
+# exported realms can contain password hashes and secrets
+export/*
+!export/.gitkeep
