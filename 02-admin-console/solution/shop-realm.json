@@ -1,0 +1,131 @@
+{
+  "realm": "shop",
+  "enabled": true,
+  "displayName": "Shop",
+  "loginWithEmailAllowed": true,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "customer", "description": "A normal shop customer" },
+      { "name": "admin", "description": "Shop administrator" }
+    ],
+    "client": {
+      "shop-api": [
+        { "name": "orders-read", "description": "Read orders" },
+        { "name": "orders-write", "description": "Create and update orders" },
+        {
+          "name": "manager",
+          "description": "Composite role: orders-read + orders-write",
+          "composite": true,
+          "composites": { "client": { "shop-api": ["orders-read", "orders-write"] } }
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "support-team",
+      "attributes": { "department": ["support"] },
+      "clientRoles": { "shop-api": ["orders-read"] },
+      "subGroups": [
+        {
+          "name": "leads",
+          "clientRoles": { "shop-api": ["orders-write"] }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "hassan",
+      "email": "hassan@example.com",
+      "emailVerified": true,
+      "firstName": "Hassan",
+      "lastName": "Customer",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "hassan", "temporary": false }],
+      "realmRoles": ["customer"]
+    },
+    {
+      "username": "sara",
+      "email": "sara@example.com",
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Support",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "sara", "temporary": false }],
+      "realmRoles": ["customer"],
+      "groups": ["/support-team"]
+    },
+    {
+      "username": "lina",
+      "email": "lina@example.com",
+      "emailVerified": true,
+      "firstName": "Lina",
+      "lastName": "Lead",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "lina", "temporary": false }],
+      "realmRoles": ["customer"],
+      "groups": ["/support-team/leads"]
+    },
+    {
+      "username": "boss",
+      "email": "boss@example.com",
+      "emailVerified": true,
+      "firstName": "Boss",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "boss", "temporary": false }],
+      "realmRoles": ["admin"],
+      "clientRoles": { "shop-api": ["manager"] }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "shop-api",
+      "name": "Shop API (resource server)",
+      "description": "The backend API. It never logs users in, it only receives and checks tokens.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "shop-api-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "test-cli",
+      "name": "Test CLI",
+      "description": "Public client for curl experiments (password grant). Learning only.",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience shop-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "shop-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ]
+}
