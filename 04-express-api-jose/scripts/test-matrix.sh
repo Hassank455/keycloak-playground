@@ -14,10 +14,10 @@ TOKEN_URL="$KC/realms/$REALM/protocol/openid-connect/token"
 user_token()    { curl -s -X POST "$TOKEN_URL" -d grant_type=password -d client_id=test-cli -d username="$1" -d password="$1" | jq -r .access_token; }
 service_token() { curl -s -X POST "$TOKEN_URL" -d grant_type=client_credentials -d client_id=shop-api -d client_secret="$API_SECRET" | jq -r .access_token; }
 
-declare -A TOKENS
-for u in hassan sara lina boss; do TOKENS[$u]=$(user_token "$u"); done
-TOKENS[service]=$(service_token)
-TOKENS[none]=""
+# Plain variables instead of an associative array, so it also runs on macOS's bash 3.2
+T_none=""
+T_hassan=$(user_token hassan); T_sara=$(user_token sara); T_lina=$(user_token lina); T_boss=$(user_token boss)
+T_service=$(service_token)
 
 ROUTES=("GET /health" "GET /me" "GET /orders/mine" "GET /orders" "POST /orders" "GET /admin/stats")
 COLS=(none hassan sara lina boss service)
@@ -27,8 +27,12 @@ for r in "${ROUTES[@]}"; do
   read -r method path <<< "$r"
   printf "%-18s" "$r"
   for c in "${COLS[@]}"; do
-    auth=(); [ -n "${TOKENS[$c]}" ] && auth=(-H "Authorization: Bearer ${TOKENS[$c]}")
-    code=$(curl -s -o /dev/null -w "%{http_code}" -X "$method" "$API$path" "${auth[@]}" -H 'Content-Type: application/json' -d '{"item":"Keyboard"}')
+    var="T_$c"; tok="${!var}"
+    if [ -n "$tok" ]; then
+      code=$(curl -s -o /dev/null -w "%{http_code}" -X "$method" "$API$path" -H "Authorization: Bearer $tok" -H 'Content-Type: application/json' -d '{"item":"Keyboard"}')
+    else
+      code=$(curl -s -o /dev/null -w "%{http_code}" -X "$method" "$API$path" -H 'Content-Type: application/json' -d '{"item":"Keyboard"}')
+    fi
     printf "%-9s" "$code"
   done
   echo
