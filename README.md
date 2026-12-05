@@ -9,7 +9,7 @@ Each stage is its own folder with a README that explains the new concepts, comme
 ### Level 1: Fundamentals
 - [x] [01-keycloak-postgres](01-keycloak-postgres): run Keycloak with PostgreSQL, import/export a realm
 - [x] [02-admin-console](02-admin-console): Admin Console: realms, users, roles, groups, clients, client scopes, mappers
-- [ ] 03: Tokens with curl: password, client credentials, refresh, introspect, logout, Admin API
+- [x] [03-tokens-curl](03-tokens-curl): Tokens with curl: password, client credentials, refresh, introspect, logout, Admin API
 
 ### Level 2: Integrating applications
 - [ ] 04: Protect an Express API by verifying JWTs (`jose`)
