@@ -12,7 +12,7 @@ Each stage is its own folder with a README that explains the new concepts, comme
 - [x] [03-tokens-curl](03-tokens-curl): Tokens with curl: password, client credentials, refresh, introspect, logout, Admin API
 
 ### Level 2: Integrating applications
-- [ ] 04: Protect an Express API by verifying JWTs (`jose`)
+- [x] [04-express-api-jose](04-express-api-jose): Protect an Express API by verifying JWTs (`jose`)
 - [ ] 05: Web app with real login (Authorization Code + PKCE), SSO, and logout
 - [ ] 06: NestJS with and without `nest-keycloak-connect`
 - [ ] 07: Authorization Services: resources, scopes, policies
