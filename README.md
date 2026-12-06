@@ -13,7 +13,7 @@ Each stage is its own folder with a README that explains the new concepts, comme
 
 ### Level 2: Integrating applications
 - [x] [04-express-api-jose](04-express-api-jose): Protect an Express API by verifying JWTs (`jose`)
-- [ ] 05: Web app with real login (Authorization Code + PKCE), SSO, and logout
+- [x] [05-webapp-login-sso](05-webapp-login-sso): Web app with real login (Authorization Code + PKCE), SSO, and logout
 - [ ] 06: NestJS with and without `nest-keycloak-connect`
 - [ ] 07: Authorization Services: resources, scopes, policies
 

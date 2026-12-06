@@ -1,0 +1,22 @@
+{
+  "name": "05-webapp-login-sso",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stage 5: a web app with real Keycloak login (Authorization Code + PKCE), SSO and logout",
+  "scripts": {
+    "start:web": "node --env-file-if-exists=.env.web src/server.js",
+    "start:admin": "node --env-file-if-exists=.env.admin src/server.js",
+    "dev:web": "node --env-file-if-exists=.env.web --watch src/server.js",
+    "dev:admin": "node --env-file-if-exists=.env.admin --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "jose": "^6.2.19",
+    "openid-client": "^6.9.1"
+  }
+}

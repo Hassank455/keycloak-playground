@@ -59,6 +59,11 @@ services:
       - ./realm:/opt/keycloak/data/import:ro
       # Where scripts/export-realm.sh writes exported realms.
       - ./export:/opt/keycloak/data/export
+    # Lets Keycloak call apps running on your machine (stage 5 back-channel logout)
+    # at http://host.docker.internal:<port>. Docker Desktop (Mac/Windows) has this
+    # name already; this line adds it on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy   # wait for the healthcheck, not just "container started"
