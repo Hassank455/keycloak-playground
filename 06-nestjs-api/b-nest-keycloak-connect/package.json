@@ -1,0 +1,26 @@
+{
+  "name": "06b-nestjs-keycloak-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stage 6B: NestJS 11 API protected with nest-keycloak-connect",
+  "scripts": {
+    "build": "nest build",
+    "start": "nest build && node --env-file-if-exists=.env dist/main.js",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env dist/main.js\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-express": "^11.2.12",
+    "keycloak-connect": "^26.1.1",
+    "nest-keycloak-connect": "2.0.0-alpha.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.24",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
